@@ -1,0 +1,9 @@
+# Implementation decisions, continued again
+
+Continues [D51–D62](decisions-implementation-2.md). U = user-confirmed; P = implementation proposal; E = observed evidence.
+
+- D63 [E] On 2026-12-22, asked to “add the native probe screen”, the agent added `tests/native/readiness.tsx` behind `__DEV__`. On the Android emulator SQLCipher 4.17.0 refused plain and wrong-key reads, 32 KB sessions read back whole, and three force-stops mid-write left whole values. A production export left the probes out. See [setup note 37](setup/37-native-probe-screen.md).
+- D64 [E] On 2026-12-22, asked to “remove the readiness route from release builds”, the agent blocked that route in Metro for production bundles. The release APK’s bundle has no readiness code or address, and the address opens the not-found page there. See [setup note 38](setup/38-release-without-probes.md).
+- D65 [P] On 2026-12-23, asked for “online and focus state”, the agent tied TanStack Query to `expo-network` and AppState on devices and kept the browser defaults on the web. An unknown network state counts as online, so a misread cannot hold requests. The Android emulator followed airplane mode and app switches. See [setup note 39](setup/39-online-focus-state.md).
+- D66 [U] On 2026-12-23, asked whether to update the six Expo patch releases next, the user chose “Update Expo patches”. `expo` 58.1.5 and five others were installed; doctor passed 20 of 20, and both Android builds passed on the emulator. See [setup note 40](setup/40-expo-patch-update-2.md).
+- D67 [P] On 2026-12-28, asked to “add the CI workflow”, the agent added `.github/workflows/checks.yml`: app checks, Expo alignment and the local database on `ubuntu-24.04`, with actions pinned by commit, a read-only token and no secrets. Native builds, Maestro and iOS stay manual or deferred. It has not run on GitHub. See [setup note 41](setup/41-ci-workflow.md).

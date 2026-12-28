@@ -2,7 +2,7 @@
 
 Apply [D35 local project mode](../project-mode.md) to dependencies and completion checks; track deferred release evidence separately.
 
-Proposal D34 · Status: planned · Dependency: I01.
+Proposal D34 · Status: in progress · Dependency: I01. The database part was built on 2026-11-27; see [setup note 08](../setup/08-backend-foundation.md).
 
 **Goal:** Browse real backend publications and explicitly refresh saved directions without exposing unpublished records.
 
@@ -14,11 +14,11 @@ Add `supabase/functions/public-v1/index.ts`, shared public contracts, `supabase/
 
 ## Tasks
 
-- [ ] Build schema, same-place keys, indexes, revision model and deny-by-default grants/RLS. Keep client mutation grants disabled until their implementing slice passes. Load deterministic fictional identities/publications into disposable local/staging data only.
-- [ ] Implement bounded published reads, stable pagination, response allowlists, public snapshot consistency and route tombstones. Enforce validation/quotas through Edge and direct RPC. Reuse the summary contract; check app/Edge compilation and fixture parity.
+- [x] Build schema, same-place keys, indexes, revision model and deny-by-default grants/RLS. Keep client mutation grants disabled until their implementing slice passes. Load deterministic fictional identities/publications into disposable local/staging data only. Done except seeded identities, which arrive with accounts.
+- [ ] Implement bounded published reads, stable pagination, response allowlists, public snapshot consistency and route tombstones. Enforce validation/quotas through Edge and direct RPC. Reuse the summary contract; check app/Edge compilation and fixture parity. Direct RPC and the shared read contracts are done; Edge, the app/Edge compile check and parity remain.
 - [ ] Connect search, categories and map/list state with cancellation. Add optional foreground Near me and manual area selection; denial must remain usable. Integrate licensed styles, attribution, permitted cache limits and tile failure fallback under [provider conditions](../deployment/providers.md).
-- [ ] Replace the demo repository with the backend adapter for connected builds. Add explicit selected-route update checks, changed/closed/removed notices, user choice and atomic replacement. Reconnection alone must not transmit saved IDs.
-- [ ] Define `test:api`, `test:contracts` and `test:migrations` using the [handoff contracts](handoff.md). Exercise empty/upgrade schemas, public/hidden ID behavior and maximum response sizes on synthetic fixtures.
+- [ ] Replace the demo repository with the backend adapter for connected builds. Add explicit selected-route update checks, changed/closed/removed notices, user choice and atomic replacement. Reconnection alone must not transmit saved IDs. The pure update-check rules are done; the adapter, the call, storage and notices remain.
+- [ ] Define `test:api`, `test:contracts` and `test:migrations` using the [handoff contracts](handoff.md). Exercise empty/upgrade schemas, public/hidden ID behavior and maximum response sizes on synthetic fixtures. `test:api` exists with public and account checks; the other two remain.
 
 ## Definition of Done
 

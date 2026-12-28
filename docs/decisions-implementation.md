@@ -1,9 +1,18 @@
 # Implementation decisions
 
-Continues [D01–D36](decisions.md). U = user-confirmed; P = implementation proposal; E = observed evidence.
+Continues [D01–D36](decisions.md). U = user-confirmed; P = implementation proposal; E = observed evidence. [D51 onward](decisions-implementation-2.md) continues this log.
 
 - D37 [U] User authorized starting app implementation: “can we start building ?” Retain D35 no deployment spending and D36 step-by-step documentation.
 - D38 [E] Initial tool check found Node 24.18.0, npm 11.16.0 and Git. Java, Android SDK, Docker and Maestro were absent from PATH and checked standard locations. Native execution remains unverified; continue available local setup/checks.
 - D39 [E] The repository has no initial commit. Use `codex/native-foundation` in the existing workspace; preserve untracked planning files. A worktree cannot provide the existing uncommitted baseline.
 - D40 [U] Test with an Android emulator on this PC. Read-only checks found approximately 8 GB RAM and Intel VT-x disabled in firmware; emulator launch remains pending that prerequisite and toolchain installation.
 - D41 [U] Audit the affected area before every implementation, change, or new folder. Clean up confirmed dead code and stale artifacts and verify the result. See the [project guide](../AGENTS.md#pre-change-audit-and-cleanup-d41) for the workflow.
+- D42 [U] On 2026-11-27 the user directed: do not commit or push; change local files only and the user commits manually. A working local app comes first.
+- D43 [E] A read-only check on 2026-11-27 found one commit, “Initial commit for Sakay Lakad”, on `main`, renamed from `codex/native-foundation`. This supersedes D39’s missing-baseline note.
+- D44 [P] While local Supabase is unavailable, build the planned screens on bundled or on-device data and connect the backend later. Follow the [local screens plan](roadmap/02-local-screens.md). L1 and L2 were built this way. D45 settles what follows.
+- D45 [U] On 2026-11-27, asked “Build the whole app on your PC first, with no backend yet?”, the user chose “Add the backend next”. Supabase follows the listing editor. The on-device review loop and the map wait.
+- D46 [U] On 2026-11-27, asked where the Supabase backend runs for the app on the PC, the user chose “Decide later”. The agent builds and tests the backend in its cloud workspace first. The app keeps its on-device data until the user chooses Docker on the PC or a free hosted project. D35 still bars spending.
+- D47 [E] On 2026-11-27 the first backend slice passed in the agent’s cloud workspace on Supabase CLI 3.4.0 with Postgres 17: 336 database tests, the linter and the advisors. See [setup note 08](setup/08-backend-foundation.md). It has not run on the user’s PC.
+- D48 [P] That slice departs from the D28 and D29 plans as follows, pending user review. Search matches a case-insensitive substring of name and area through a trigram index, like the local demo, instead of a text-search vector. Each leg end has one landmark name. A card prefers a route that is not closed, then to the place, then by commute, then the newest check. A place without an entrance entry, or a drive without a fuel, toll or parking entry, has an unknown charge keyed `required:<kind>`. Opening hours are stored as a timezone and seven days from Monday, each closed or with intervals of `opens` and `closes` minutes. Table checks cap money at 2,000,000,000 centavos. Distances round to 10 m.
+- D49 [E] On 2026-11-27 the accounts slice passed in the same workspace: 543 database tests, 10 API checks with real Auth sessions, the linter and the advisors. See [setup note 09](setup/09-accounts-claims.md). It has not run on the user’s PC.
+- D50 [P] That slice settles points the D29 plans left open, pending user review: how a full quota and an unconfirmed email answer, and which claims a member may file. [Note 09](setup/09-accounts-claims.md#4-differences-from-the-plans) lists them.

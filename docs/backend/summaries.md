@@ -6,7 +6,7 @@ Proposal D29; calculate from one immutable published revision. Use `calculationV
 
 Inputs: partySize 1–20 and optional unitsByCharge. Return transport, otherFees and optionalCharges separately; informational offers never enter any sum. Each group returns knownSubtotalMin/Max, totalMin/Max or null, complete flag, missing charge IDs and explicit assumptions. Currency is PHP; arithmetic uses integer centavos with checked wide intermediates, then rejects results outside JavaScript's safe integer range.
 
-Charge keys are `leg:<routeId>:<sequence>` or `price:<priceId>`, scoped to the response revision. Use these keys for quantity overrides and missing charges; never carry overrides across revisions automatically.
+Charge keys are `leg:<routeId>:<sequence>`, `price:<priceId>` or `required:<kind>`, scoped to the response revision. Use these keys for quantity overrides and missing charges; never carry overrides across revisions automatically.
 
 | Basis | Charge units |
 | --- | --- |

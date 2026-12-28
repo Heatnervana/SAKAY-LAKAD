@@ -1,6 +1,6 @@
 # CI gates and evidence records
 
-Proposal D32. These are future workflow contracts; no scripts, workflow YAML, runners or schedules are configured. Use [AGENTS.md](../../AGENTS.md) command contracts after implementation creates them. GitHub Actions remains the orchestrator; Phase 8 chooses build runners and cost controls.
+Proposal D32. `.github/workflows/checks.yml` runs the app, Expo and local database checks ([note 41](../setup/41-ci-workflow.md)); the other gates remain future contracts. Use [AGENTS.md](../../AGENTS.md) command contracts after implementation creates them. GitHub Actions remains the orchestrator; Phase 8 chooses build runners and cost controls.
 
 Current D35 [project mode](../project-mode.md) runs applicable checks locally. Paid runners and unavailable iOS/hosted checks are deferred without blocking local milestones; record them separately, never as passing release evidence. Failing available checks still block affected work. The full matrix below applies before a future production release.
 

@@ -1,5 +1,4 @@
-import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
-
+import { localDatabase } from '@/platform/local-database';
 import {
   routeSnapshotSchema,
   type RouteSnapshot,
@@ -22,30 +21,14 @@ type Row = { id: string; payload: string; savedAt: string; bytes: number };
 const columns =
   'id, payload, saved_at AS savedAt, length(CAST(payload AS BLOB)) AS bytes';
 
-let connection: Promise<SQLiteDatabase> | undefined;
-
-async function openStore() {
-  const database = await openDatabaseAsync('sakay-lakad-demo-routes.db');
-  try {
-    await database.execAsync(`CREATE TABLE IF NOT EXISTS saved_routes_v1 (
-      id TEXT PRIMARY KEY NOT NULL,
-      payload TEXT NOT NULL CHECK (length(CAST(payload AS BLOB)) <= ${maxSnapshotBytes}),
-      saved_at TEXT NOT NULL
-    )`);
-    return database;
-  } catch (error) {
-    await database.closeAsync().catch(() => undefined);
-    throw error;
-  }
-}
-
-function getStore() {
-  connection ??= openStore().catch((error: unknown) => {
-    connection = undefined;
-    throw error;
-  });
-  return connection;
-}
+const getStore = localDatabase(
+  'sakay-lakad-demo-routes.db',
+  `CREATE TABLE IF NOT EXISTS saved_routes_v1 (
+    id TEXT PRIMARY KEY NOT NULL,
+    payload TEXT NOT NULL CHECK (length(CAST(payload AS BLOB)) <= ${maxSnapshotBytes}),
+    saved_at TEXT NOT NULL
+  )`,
+);
 
 function decode(row: Row): SavedRoute {
   try {

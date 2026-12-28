@@ -2,7 +2,7 @@
 
 Apply [D35 local project mode](../project-mode.md) to dependencies and completion checks; track deferred release evidence separately.
 
-Proposal D34 · Status: planned · Dependency: I02.
+Proposal D34 · Status: in progress · Dependency: I02. The database part of profiles, new places and claims was built on 2026-11-27; see [setup note 09](../setup/09-accounts-claims.md).
 
 **Goal:** Sign in securely and request management without granting authority merely because a claim exists.
 
@@ -14,10 +14,10 @@ Extend `src/platform/secure-session.ts`, shared command contracts and database p
 
 ## Tasks
 
-- [ ] Implement confirmation, sign-in, recovery and validated environment-specific callbacks. Restore the intended claim/report destination after authentication without retaining another account's private navigation. Guest discovery and local saves remain available.
+- [ ] Implement confirmation, sign-in, recovery and validated environment-specific callbacks. Restore the intended claim/report destination after authentication without retaining another account's private navigation. Guest discovery and local saves remain available. Local confirmation and sign-in are checked over HTTP; the screens and callbacks remain.
 - [ ] Extend the secure-session adapter with bounded records, atomic commit markers, serialized refresh and reinstall cleanup. Test expiration, interrupted writes and locked-device failures; never fall back to plaintext.
-- [ ] Implement profile updates, new-place intake and existing-place claims using authenticated actor identity, idempotency, quotas and expected versions. Display claim status separately from publication. Existing-place claims give no editing rights until reviewed.
-- [ ] Enforce live server-session and trusted-role checks in every enabled Edge/RPC path. Include account-deletion write freeze hooks for I07; forged user metadata must never assign authority.
+- [ ] Implement profile updates, new-place intake and existing-place claims using authenticated actor identity, idempotency, quotas and expected versions. Display claim status separately from publication. Existing-place claims give no editing rights until reviewed. Direct RPC is done; the screens and the Edge function remain.
+- [ ] Enforce live server-session and trusted-role checks in every enabled Edge/RPC path. Include account-deletion write freeze hooks for I07; forged user metadata must never assign authority. Every member RPC checks the live session; the deletion freeze remains.
 - [ ] Implement logout/account switching: cancel private work, warn about unsent drafts, clear private stores/session keys and retain public saves. Explain the unrevoked-server-session limitation of offline logout. Use synthetic confirmed accounts throughout this slice.
 
 ## Definition of Done

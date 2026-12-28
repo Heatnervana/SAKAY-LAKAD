@@ -1,10 +1,23 @@
-import type { ComponentProps, PropsWithChildren, ReactNode } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  type ComponentProps,
+  type PropsWithChildren,
+  type ReactNode,
+} from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text as NativeText,
   View,
+  type ScrollViewInstance,
+  type ViewInstance,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -30,33 +43,56 @@ export function Text({
   );
 }
 
+// Scrolls the screen so a node inside it starts at the top of the view,
+// below the same padding as the first item.
+type Reveal = (node: ViewInstance) => void;
+const RevealContext = createContext<Reveal>(() => {});
+export const useReveal = () => useContext(RevealContext);
+
 export function Screen({
   children,
   insetTop = true,
   footer,
 }: PropsWithChildren<{ insetTop?: boolean; footer?: ReactNode }>) {
   const { colors } = useTheme();
+  const scroll = useRef<ScrollViewInstance>(null);
+  const content = useRef<ViewInstance>(null);
+  const reveal = useCallback((node: ViewInstance) => {
+    if (content.current)
+      node.measureLayout(content.current, (_left, top) =>
+        scroll.current?.scrollTo({ y: top, animated: false }),
+      );
+  }, []);
   return (
     <SafeAreaView
       style={[styles.screen, { backgroundColor: colors.ground }]}
       edges={insetTop ? ['top', 'left', 'right'] : ['left', 'right', 'bottom']}
     >
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.scroll}
+      {/* iOS does not resize the window for the keyboard; Android does. */}
+      <KeyboardAvoidingView
+        style={styles.screen}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={styles.content}>{children}</View>
-      </ScrollView>
-      {footer && (
-        <View
-          style={[
-            styles.footer,
-            { backgroundColor: colors.surface, borderColor: colors.divider },
-          ]}
+        <ScrollView
+          ref={scroll}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.scroll}
         >
-          <View style={styles.footerContent}>{footer}</View>
-        </View>
-      )}
+          <View ref={content} style={styles.content}>
+            <RevealContext value={reveal}>{children}</RevealContext>
+          </View>
+        </ScrollView>
+        {footer && (
+          <View
+            style={[
+              styles.footer,
+              { backgroundColor: colors.surface, borderColor: colors.divider },
+            ]}
+          >
+            <View style={styles.footerContent}>{footer}</View>
+          </View>
+        )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -121,6 +157,86 @@ export function Button({
   );
 }
 
+// A bordered surface that groups related content.
+export function Card({ style, ...props }: ComponentProps<typeof View>) {
+  const { colors } = useTheme();
+  return (
+    <View
+      {...props}
+      style={[
+        styles.card,
+        { backgroundColor: colors.surface, borderColor: colors.divider },
+        style,
+      ]}
+    />
+  );
+}
+
+// A pill for picking one of a few named options. Native screen readers read
+// `selected`; react-native-web drops accessibilityState, so the page gets
+// aria-pressed, the toggle-button state browsers announce.
+export function Chip({
+  children,
+  selected,
+  ...props
+}: Omit<ComponentProps<typeof Pressable>, 'children' | 'style'> & {
+  children: string;
+  selected: boolean;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      {...props}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      aria-pressed={selected}
+      style={({ pressed }) => [
+        styles.chip,
+        {
+          backgroundColor: selected ? colors.primary : colors.surface,
+          borderColor:
+            pressed || selected ? colors.primary : colors.controlBorder,
+        },
+      ]}
+    >
+      <Text variant="meta" tone={selected ? 'onPrimary' : 'ink'}>
+        {children}
+      </Text>
+    </Pressable>
+  );
+}
+
+// An icon-only control. The label is what a screen reader announces.
+export function IconButton({
+  icon,
+  accessibilityLabel,
+  disabled,
+  ...props
+}: Omit<ComponentProps<typeof Pressable>, 'children' | 'style'> & {
+  icon: ComponentProps<typeof Ionicons>['name'];
+  accessibilityLabel: string;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      {...props}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      disabled={disabled}
+      style={styles.iconButton}
+    >
+      <Ionicons
+        name={icon}
+        size={24}
+        color={disabled ? colors.controlBorder : colors.primary}
+        accessible={false}
+        aria-hidden
+      />
+    </Pressable>
+  );
+}
+
 const typeStyles = StyleSheet.create({
   title: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 34 },
   section: { fontFamily: fonts.heading, fontSize: 22, lineHeight: 28 },
@@ -146,6 +262,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  card: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 12 },
+  chip: {
+    minHeight: 48,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    justifyContent: 'center',
+    borderRadius: 24,
+    borderWidth: 1,
+  },
+  iconButton: {
+    minWidth: 48,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
   },

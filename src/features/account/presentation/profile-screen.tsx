@@ -1,11 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { contributionCopy } from '@/features/contributions/presentation/contribution-copy';
 import { strings } from '@/shared/strings';
-import { Screen, Text } from '@/shared/ui/primitives';
+import { Button, Card, Screen, Text } from '@/shared/ui/primitives';
 import { useTheme } from '@/shared/ui/theme';
 
 export default function ProfileScreen() {
+  const router = useRouter();
   const { colors } = useTheme();
   return (
     <Screen>
@@ -31,6 +34,15 @@ export default function ProfileScreen() {
         <Text variant="card">{strings.guestTitle}</Text>
         <Text tone="muted">{strings.guestBody}</Text>
       </View>
+      <Card>
+        <Text variant="card" accessibilityRole="header">
+          {contributionCopy.myPlaces}
+        </Text>
+        <Text tone="muted">{contributionCopy.profileBody}</Text>
+        <Button secondary onPress={() => router.push('/contributions')}>
+          {contributionCopy.openMyPlaces}
+        </Button>
+      </Card>
       <View style={styles.section}>
         <Text variant="section" accessibilityRole="header">
           {strings.aboutTitle}

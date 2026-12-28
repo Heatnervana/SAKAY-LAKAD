@@ -2,7 +2,7 @@
 
 Apply [D35 local project mode](../project-mode.md) to dependencies and completion checks; track deferred release evidence separately.
 
-Proposal D34 · Status: in progress. Fictional routes and guest SQLite saves are implemented. See the [local build plan](01-local-build.md). Native acceptance depends on the remaining Android setup in I00.
+Proposal D34 · Status: in progress. Fictional routes and guest SQLite saves are implemented. See the [local build plan](01-local-build.md). The airplane-mode acceptance passed on the Android emulator on 2026-12-22 ([note 29](../setup/29-android-native-run.md)).
 
 **Goal:** Demonstrate Explore → Place → Getting there → Save → offline restart without an account or live backend.
 

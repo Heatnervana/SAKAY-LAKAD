@@ -3,10 +3,13 @@ import { Tabs } from 'expo-router';
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { strings } from '@/shared/strings';
+import { tabBarLayout, tabLabel, tabTitles } from '@/shared/ui/tab-bar';
 import { fonts, useTheme } from '@/shared/ui/theme';
+import { useNoParams } from '@/shared/ui/use-no-params';
 
 export default function TabLayout() {
+  // Explore, Saved and Profile take no parameters.
+  useNoParams();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { fontScale } = useWindowDimensions();
@@ -19,15 +22,9 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.divider,
-          height: 48 + 20 * fontScale + insets.bottom,
-          paddingTop: 8,
-          paddingBottom: 8 + insets.bottom,
+          ...tabBarLayout(fontScale, insets.bottom),
         },
-        tabBarLabelStyle: {
-          fontFamily: fonts.strong,
-          fontSize: 14,
-          lineHeight: 20,
-        },
+        tabBarLabelStyle: { fontFamily: fonts.strong, ...tabLabel },
         tabBarAllowFontScaling: true,
         sceneStyle: { backgroundColor: colors.ground },
       }}
@@ -35,8 +32,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: strings.exploreTab,
-          tabBarAccessibilityLabel: strings.exploreTab,
+          title: tabTitles.index,
+          tabBarAccessibilityLabel: tabTitles.index,
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
               name="compass-outline"
@@ -51,8 +48,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="saved"
         options={{
-          title: strings.savedTab,
-          tabBarAccessibilityLabel: strings.savedTab,
+          title: tabTitles.saved,
+          tabBarAccessibilityLabel: tabTitles.saved,
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
               name="bookmark-outline"
@@ -67,8 +64,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: strings.profileTab,
-          tabBarAccessibilityLabel: strings.profileTab,
+          title: tabTitles.profile,
+          tabBarAccessibilityLabel: tabTitles.profile,
           tabBarIcon: ({ focused, size }) => (
             <Ionicons
               name="person-outline"
