@@ -1,0 +1,66 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Local development stack for Sakay Lakad. Synthetic data only.
+  // Reference: https://supabase.com/docs/guides/local-development/cli/config
+  "project_id": "sakay-lakad",
+
+  "api": {
+    "enabled": true,
+    "port": 54321,
+    // Only the bounded RPC schema is reachable. Tables stay in `app` and `private`.
+    "schemas": ["api"],
+    "extra_search_path": ["extensions"],
+    "max_rows": 1000,
+    // Nothing reaches the Data API roles without an explicit GRANT.
+    "auto_expose_new_tables": false
+  },
+
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    "major_version": 17,
+    "migrations": { "enabled": true },
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] }
+  },
+
+  // The app uses neither. Leaving them off keeps the exposed surface small.
+  "realtime": { "enabled": false },
+  "analytics": { "enabled": false },
+
+  "studio": { "enabled": true, "port": 54323, "api_url": "http://127.0.0.1" },
+
+  // Captures confirmation and recovery emails locally. Nothing is delivered.
+  "local_smtp": { "enabled": true, "port": 54324 },
+
+  "storage": { "enabled": true, "file_size_limit": "8MiB" },
+
+  "auth": {
+    "enabled": true,
+    "site_url": "sakaylakad-dev://auth/callback",
+    "additional_redirect_urls": [],
+    "jwt_expiry": 3600,
+    "enable_refresh_token_rotation": true,
+    "refresh_token_reuse_interval": 10,
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 12,
+    "email": {
+      "enabled": true,
+      "double_confirm_changes": true,
+      // Contributor writes require a confirmed email.
+      "enable_confirmations": true,
+      "secure_password_change": true,
+      "max_frequency": "1s",
+      "otp_length": 6,
+      "otp_expiry": 3600
+    },
+    "sms": { "enabled": false },
+    // Moderator and admin actions require a TOTP second factor (aal2).
+    "mfa": {
+      "max_enrolled_factors": 10,
+      "totp": { "enroll_enabled": true, "verify_enabled": true }
+    }
+  },
+
+  "edge_runtime": { "enabled": true, "policy": "per_worker", "deno_version": 2 }
+}

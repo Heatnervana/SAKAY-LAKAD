@@ -1,6 +1,6 @@
 # Sakay Lakad: Phase 9 implementation roadmap
 
-Proposal D34 in [decisions](decisions.md). **I00 and I01 are in progress.** The shell, fictional directions, and guest SQLite save flow are implemented. Native launch, cold offline restart, and native probes remain pending. I02–I08 are planned. See [setup evidence](setup-log.md).
+Proposal D34 in [decisions](decisions.md). **I00 and I01 are in progress.** The shell, fictional directions, and guest SQLite save flow are implemented. Native launch and the cold offline restart passed on the Android emulator on 2026-12-22 ([note 29](setup/29-android-native-run.md)); native probes remain pending. I02–I08 are planned; the [local screens plan](roadmap/02-local-screens.md) builds their screens on sample data first. See [setup evidence](setup-log.md).
 
 > For implementation: use `superpowers:executing-plans` inline, one slice at a time. The checkboxes in supporting files track work only after implementation approval.
 

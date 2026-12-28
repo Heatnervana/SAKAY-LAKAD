@@ -3,6 +3,7 @@
 ## Status and scope
 
 - Implementation authorized by the user (D37). Build the local native app incrementally under the roadmap; deployment remains deferred.
+- D42: never run `git commit` or `git push`. Change local files only; the user commits manually. A working local app comes first.
 - D35: local project first, no deployment spending; follow `docs/project-mode.md`. Defer paid services and unavailable iOS/cloud checks without blocking local development or claiming release readiness.
 - Read the named phase and relevant requirements; avoid repository-wide scans.
 - Start with `docs/decisions.md`, `docs/01-spec.md` and `docs/02-architecture.md` when relevant.
@@ -38,11 +39,12 @@ Create scripts during scaffolding before invoking them; document verified comman
 | Install locked dependencies | `npm ci` after a lockfile exists |
 | Start development client | `npx expo start --dev-client` |
 | Check native package alignment | `npx expo install --check` and `npx expo-doctor` |
-| Strict types | `npm run typecheck` (`tsc --noEmit`) |
+| Strict types | `npm run typecheck` (route types, then `tsc --noEmit`) |
 | Lint/format | `npm run lint` (`expo lint`); `npm run format:check` (`prettier --check .`) |
 | Unit/component tests | `npm test -- --runInBand` (Jest with `jest-expo`) |
-| Local backend | `npx supabase start` with configured local Docker runtime |
-| Database policy tests | `npx supabase test db` against local synthetic data |
+| Local backend | `npm run db:start` with a local Docker runtime; `npm run db:reset` reloads migrations and seed |
+| Database tests and lint | `npm run db:test`; `npm run db:lint` against local synthetic data |
+| API checks over HTTP | `npm run test:api` against the running local backend only |
 | Native journeys | `maestro test .maestro` with a running target device/emulator |
 | Local Android binary | `npx expo run:android` after scaffolding/toolchain setup |
 | Other native builds | Use existing no-cost access only; cloud/store distribution is deferred under D35 |

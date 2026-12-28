@@ -2,7 +2,7 @@
 
 Current [D35 project mode](../project-mode.md) permits local Android progress while unavailable iOS/hosted evidence remains deferred. Verify packages on the platforms actually tested; never claim full compatibility from partial evidence.
 
-I00 shell dependencies are in the [setup record](../setup/02-app-shell.md). I01 added Expo SQLite and Zod for the [traveler demo](../setup/05-offline-traveler-demo.md). Remaining package additions are proposals. Native device compatibility is pending.
+I00 shell dependencies are in the [setup record](../setup/02-app-shell.md). I01 added Expo SQLite and Zod for the [traveler demo](../setup/05-offline-traveler-demo.md). I00 later added SecureStore and Crypto for [encrypted drafts](../setup/36-encrypted-drafts.md), and TanStack Query with `expo-network` for [online and focus state](../setup/39-online-focus-state.md). Remaining package additions are proposals. Native device compatibility is pending.
 
 ## Core compatibility
 

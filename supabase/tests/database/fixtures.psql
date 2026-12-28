@@ -1,0 +1,229 @@
+-- Shared fixtures for the database tests. Each test includes this file inside
+-- its own transaction with \ir, so everything here rolls back with the test.
+-- All content is synthetic. Coordinates sit near 0°N 0°E on purpose.
+create extension if not exists pgtap with schema extensions;
+create schema tests;
+
+-- Deterministic IDs: tests.id(7) is 00000000-0000-4000-8000-000000000007.
+create function tests.id(n integer) returns uuid language sql immutable
+as $$ select ('00000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
+
+create function tests.point(lng double precision, lat double precision)
+returns extensions.geography language sql immutable
+as $$ select extensions.st_setsrid(extensions.st_makepoint(lng, lat), 4326)::extensions.geography $$;
+
+-- Accounts: 1 owner, 2 new contributor, 3 unrelated, 4 revoked member,
+-- 5 moderator, 6 admin, 7 tourism desk, 8 unconfirmed email.
+create function tests.make_users() returns void language sql as $$
+  insert into auth.users (id, aud, role, email, email_confirmed_at)
+  select tests.id(n), 'authenticated', 'authenticated', 'user' || n || '@demo.invalid',
+    case when n <> 8 then now() end
+  from generate_series(1, 8) n;
+  insert into private.user_roles (user_id, role)
+  values (tests.id(5), 'moderator'), (tests.id(6), 'admin');
+$$;
+
+-- Become a signed-in user with a live session. Run "reset role" first.
+create function tests.sign_in(n integer, aal text default 'aal1')
+returns void language plpgsql as $$
+declare
+  session_id uuid := gen_random_uuid();
+begin
+  insert into auth.sessions (id, user_id, aal)
+  values (session_id, tests.id(n), aal::auth.aal_level);
+  perform set_config('request.jwt.claims', jsonb_build_object(
+    'sub', tests.id(n), 'role', 'authenticated', 'session_id', session_id, 'aal', aal)::text, true);
+  set local role authenticated;
+end $$;
+
+create function tests.sign_out() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  set local role anon;
+end $$;
+
+create function tests.make_revision(
+  revision integer, place integer, revision_no integer, name text, category text,
+  municipality text, lng double precision, lat double precision
+) returns void language sql as $$
+  insert into app.place_revisions (
+    id, place_id, revision_no, name, category, kind, description,
+    province_code, province_name, municipality_code, municipality_name,
+    barangay_code, barangay_name, location, source_label)
+  values (
+    tests.id(revision), tests.id(place), revision_no, name, category, 'public_attraction',
+    'A synthetic listing used only by the database tests.',
+    'TEST-PROV', 'Test Province', municipality, initcap(replace(municipality, '-', ' ')),
+    'TEST-BRGY-1', 'Barangay Test Uno', tests.point(lng, lat), 'Synthetic test fixture');
+$$;
+
+create function tests.make_route_version(
+  revision integer, route integer, place integer, variant text default 'commute',
+  verified_at timestamptz default null, availability text default 'unknown'
+) returns void language sql as $$
+  insert into app.route_versions (
+    revision_id, route_id, place_id, direction, variant, origin_name, destination_name,
+    origin_point, destination_point, source_label, verified_at, fare_updated_at, availability)
+  values (
+    tests.id(revision), tests.id(route), tests.id(place), 'to_place', variant,
+    'Test Terminal', 'Test destination', tests.point(0, 0), tests.point(0.01, 0.01),
+    'Synthetic test fixture', verified_at, verified_at, availability);
+$$;
+
+create function tests.make_leg(
+  revision integer, route integer, sequence integer, mode text,
+  travel integer, wait integer, effort integer,
+  fare integer, basis text, covers integer default null
+) returns void language sql as $$
+  insert into app.route_legs (
+    revision_id, route_id, sequence, mode, from_name, to_name, travel_minutes, wait_minutes,
+    effort, fare_min_centavos, fare_max_centavos, fare_basis, fare_covers_people)
+  values (
+    tests.id(revision), tests.id(route), sequence, mode, 'Test stop ' || sequence,
+    'Test stop ' || sequence + 1, travel, wait, effort, fare, fare, basis, covers);
+$$;
+
+-- Places:
+--   101 listed "Test Falls": published revision 201, open draft 202.
+--       Route 301 commute matches the worked examples in docs/backend/summaries.md.
+--       Route 302 own vehicle has an unknown fuel price.
+--   102 unpublished "Test Kapihan": draft 203 under contributor 2's intake.
+--   103 withdrawn "Test Ridge": revision 204, route 303 has a tombstone.
+--   104 listed "Test Shore": revision 206 replaced 205 and dropped route 304.
+--   105 listed "Test Ihawan": another town, no documented route. Its longitude and
+--       latitude differ, so a swapped coordinate shows.
+create function tests.make_listings() returns void language sql as $$
+  insert into app.places (id) select tests.id(n) from generate_series(101, 105) n;
+
+  select tests.make_revision(201, 101, 1, 'Test Falls', 'waterfall', 'TEST-TOWN', 0.01, 0.01);
+  select tests.make_revision(202, 101, 2, 'Test Falls edited', 'waterfall', 'TEST-TOWN', 0.01, 0.01);
+  select tests.make_revision(203, 102, 1, 'Test Kapihan', 'cafe', 'TEST-TOWN', 0.02, 0.02);
+  select tests.make_revision(204, 103, 1, 'Test Ridge', 'viewpoint', 'TEST-TOWN', 0.03, 0.03);
+  select tests.make_revision(205, 104, 1, 'Test Shore', 'beach', 'TEST-TOWN', 0.05, 0.05);
+  select tests.make_revision(206, 104, 2, 'Test Shore', 'beach', 'TEST-TOWN', 0.05, 0.05);
+  select tests.make_revision(207, 105, 1, 'Test Ihawan', 'restaurant', 'OTHER-TOWN', 1, 0.5);
+
+  insert into app.routes (id, place_id) values
+    (tests.id(301), tests.id(101)), (tests.id(302), tests.id(101)),
+    (tests.id(303), tests.id(103)), (tests.id(304), tests.id(104)),
+    (tests.id(305), tests.id(104)), (tests.id(306), tests.id(102));
+
+  select tests.make_route_version(201, 301, 101, 'commute', now() - interval '10 days', 'open');
+  select tests.make_leg(201, 301, 1, 'jeepney', 10, 5, 1, 2000, 'person');
+  select tests.make_leg(201, 301, 2, 'tricycle', 15, 0, 3, 10000, 'vehicle');
+  select tests.make_leg(201, 301, 3, 'walk', 5, 0, 2, 0, 'person');
+
+  select tests.make_route_version(201, 302, 101, 'own_vehicle');
+  select tests.make_leg(201, 302, 1, 'car', 18, 0, 1, 0, 'vehicle');
+  select tests.make_leg(201, 302, 2, 'walk', 5, 0, 2, 0, 'person');
+
+  insert into app.prices (
+    id, revision_id, route_id, kind, label, amount_min_centavos, amount_max_centavos,
+    basis, is_optional)
+  values
+    (tests.id(401), tests.id(201), null, 'entrance', 'Entrance', 3000, 3000, 'person', false),
+    (tests.id(402), tests.id(201), null, 'guide', 'Trail guide', 20000, 20000, 'group', true),
+    (tests.id(403), tests.id(201), tests.id(302), 'fuel', 'Fuel', null, null, null, false),
+    (tests.id(404), tests.id(201), tests.id(302), 'toll', 'Toll', 0, 0, 'vehicle', false),
+    (tests.id(405), tests.id(201), tests.id(302), 'parking', 'Parking', 2000, 2000, 'vehicle', false);
+  insert into app.offers (id, revision_id, title, description)
+  values (tests.id(501), tests.id(201), 'Picnic hut bundle', 'Ask at the gate.');
+
+  -- The open draft renames the place and rewrites the commute.
+  select tests.make_route_version(202, 301, 101);
+  select tests.make_leg(202, 301, 1, 'bus', 40, null, 1, null, null);
+
+  insert into app.prices (id, revision_id, kind, label, amount_min_centavos, amount_max_centavos, basis)
+  values (tests.id(406), tests.id(202), 'entrance', 'Entrance', 3500, 3500, 'person');
+  insert into app.offers (id, revision_id, title) values (tests.id(502), tests.id(202), 'Draft offer');
+
+  select tests.make_route_version(203, 306, 102);
+  select tests.make_leg(203, 306, 1, 'walk', 6, 0, 1, 0, 'person');
+
+  select tests.make_route_version(204, 303, 103);
+  select tests.make_leg(204, 303, 1, 'walk', 25, 0, 4, 0, 'person');
+
+  select tests.make_route_version(205, 304, 104);
+  select tests.make_leg(205, 304, 1, 'bus', 40, 10, 1, 3500, 'person');
+  select tests.make_route_version(205, 305, 104);
+  select tests.make_leg(205, 305, 1, 'walk', 9, 0, 1, 0, 'person');
+  select tests.make_route_version(206, 305, 104, 'commute', now() - interval '200 days');
+  select tests.make_leg(206, 305, 1, 'walk', 9, null, null, null, null);
+
+  update app.places set status = 'listed', published_revision_id = tests.id(201),
+    first_published_at = now() - interval '30 days' where id = tests.id(101);
+  update app.places set status = 'withdrawn', published_revision_id = tests.id(204),
+    first_published_at = now() - interval '30 days' where id = tests.id(103);
+  update app.places set status = 'listed', published_revision_id = tests.id(206),
+    first_published_at = now() - interval '30 days' where id = tests.id(104);
+  update app.places set status = 'listed', published_revision_id = tests.id(207),
+    first_published_at = now() - interval '30 days' where id = tests.id(105);
+
+  insert into app.route_tombstones (route_id, place_id, last_published_revision_id, reason)
+  values
+    (tests.id(303), tests.id(103), tests.id(204), 'withdrawn'),
+    (tests.id(304), tests.id(104), tests.id(205), 'removed');
+
+  insert into private.revision_workflows (
+    revision_id, place_id, author_id, base_revision_id, status, reviewer_id)
+  values
+    (tests.id(201), tests.id(101), tests.id(1), null, 'published', tests.id(5)),
+    (tests.id(202), tests.id(101), tests.id(1), tests.id(201), 'draft', null),
+    (tests.id(203), tests.id(102), tests.id(2), null, 'draft', null),
+    (tests.id(204), tests.id(103), tests.id(1), null, 'published', tests.id(5)),
+    (tests.id(205), tests.id(104), tests.id(1), null, 'superseded', tests.id(5)),
+    (tests.id(206), tests.id(104), tests.id(1), tests.id(205), 'published', tests.id(5)),
+    (tests.id(207), tests.id(105), tests.id(3), null, 'published', tests.id(5));
+
+  insert into private.place_members (place_id, user_id, kind, revoked_at) values
+    (tests.id(101), tests.id(1), 'owner', null),
+    (tests.id(101), tests.id(4), 'owner', now()),
+    (tests.id(101), tests.id(7), 'tourism_desk', null);
+  insert into private.place_intakes (place_id, creator_id) values (tests.id(102), tests.id(2));
+  insert into private.management_claims (id, place_id, claimant_id, requested_kind, evidence)
+  values (tests.id(601), tests.id(102), tests.id(2), 'owner', 'I run this synthetic cafe.');
+$$;
+
+-- An answer as "ok code fieldErrors", so one assertion covers all three.
+create function tests.error(result jsonb) returns text language sql as $$
+  select (result -> 'ok')::text || ' ' || coalesce(result #>> '{error,code}', '') || ' '
+    || coalesce((result #> '{error,fieldErrors}')::text, '')
+$$;
+
+-- Read a test ID back as its number, and tell fixture rows from seeded ones.
+create function tests.n(id uuid) returns integer language sql immutable
+as $$ select right(id::text, 12)::integer $$;
+create function tests.mine(id uuid) returns boolean language sql immutable
+as $$ select id::text like '00000000-0000-4000-8000-%' $$;
+
+-- A command body with its key and send time. The same number gives the same key.
+create function tests.cmd(
+  key integer, body jsonb default '{}', sent interval default '0'
+) returns jsonb language sql as $$
+  select body || jsonb_build_object(
+    'idempotencyKey', tests.id(9000 + key),
+    'issuedAt', to_char((now() + sent) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'))
+$$;
+-- The audit trail of one command, oldest first.
+create function tests.audit(key integer) returns text language sql security definer as $$
+  select coalesce(string_agg(
+    action || ' ' || resource_type || ' ' || coalesce(prior_status, '-') || '>'
+      || coalesce(new_status, '-'), ', ' order by created_at, action), '')
+  from private.audit_events
+  where correlation_id = tests.id(9000 + key)
+$$;
+-- What a check refuses with, as "code fieldErrors". Empty when it accepts.
+create function tests.refusal(statement text) returns text language plpgsql as $$
+declare
+  code text;
+  detail text;
+begin
+  execute statement;
+  return '';
+exception when sqlstate 'SL000' then
+  get stacked diagnostics code = message_text, detail = pg_exception_detail;
+  return code || ' ' || detail;
+end $$;
+
+grant usage on schema tests to anon, authenticated;
+grant execute on all functions in schema tests to anon, authenticated;

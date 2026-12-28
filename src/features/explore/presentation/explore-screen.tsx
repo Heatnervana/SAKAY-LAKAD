@@ -3,17 +3,22 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { contributionCopy } from '@/features/contributions/presentation/contribution-copy';
 import { demoPlaces } from '@/features/places/data/demo-places';
 import {
   filterPlaces,
+  placeKinds,
   type PlaceCategory,
 } from '@/features/places/domain/place';
 import { PlaceArt } from '@/features/places/presentation/place-art';
+import { demoRoutes } from '@/features/routes/data/demo-routes';
+import { describeRouteCard } from '@/features/routes/presentation/route-card';
+import { routeCopy } from '@/features/routes/presentation/route-copy';
 import { strings } from '@/shared/strings';
-import { Button, Screen, Text } from '@/shared/ui/primitives';
+import { Button, Chip, IconButton, Screen, Text } from '@/shared/ui/primitives';
 import { fonts, useTheme } from '@/shared/ui/theme';
 
-const categories: PlaceCategory[] = ['all', 'waterfall', 'beach'];
+const categories: PlaceCategory[] = ['all', ...placeKinds];
 
 export default function ExploreScreen() {
   const router = useRouter();
@@ -25,21 +30,26 @@ export default function ExploreScreen() {
   return (
     <Screen>
       <View style={styles.brandRow}>
-        <View style={styles.brand}>
-          <Ionicons
-            name="footsteps-outline"
-            size={20}
-            color={colors.primary}
-            accessible={false}
-            aria-hidden
-          />
-          <Text variant="card" tone="primary">
-            {strings.app}
+        <View style={styles.brandBlock}>
+          <View style={styles.brand}>
+            <Ionicons
+              name="footsteps-outline"
+              size={20}
+              color={colors.primary}
+              accessible={false}
+              aria-hidden
+            />
+            <Text variant="card" tone="primary">
+              {strings.app}
+            </Text>
+          </View>
+          <Text variant="meta" tone="muted">
+            {strings.demo}
           </Text>
         </View>
-        <Text variant="meta" tone="muted">
-          {strings.demo}
-        </Text>
+        <Button secondary onPress={() => router.push('/contributions')}>
+          {contributionCopy.listYourPlace}
+        </Button>
       </View>
       <View style={styles.heading}>
         <Text variant="title" accessibilityRole="header">
@@ -74,48 +84,22 @@ export default function ExploreScreen() {
           returnKeyType="search"
         />
         {query.length > 0 && (
-          <Pressable
-            onPress={() => setQuery('')}
-            accessibilityRole="button"
+          <IconButton
+            icon="close-circle-outline"
             accessibilityLabel={strings.clearSearch}
-            style={styles.clear}
-          >
-            <Ionicons
-              name="close-circle-outline"
-              size={24}
-              color={colors.primary}
-              accessible={false}
-              aria-hidden
-            />
-          </Pressable>
+            onPress={() => setQuery('')}
+          />
         )}
       </View>
       <View style={styles.filters}>
         {categories.map((value) => (
-          <Pressable
+          <Chip
             key={value}
-            accessibilityRole="button"
-            accessibilityState={{ selected: category === value }}
+            selected={category === value}
             onPress={() => setCategory(value)}
-            style={({ pressed }) => [
-              styles.chip,
-              {
-                backgroundColor:
-                  category === value ? colors.primary : colors.surface,
-                borderColor:
-                  pressed || category === value
-                    ? colors.primary
-                    : colors.controlBorder,
-              },
-            ]}
           >
-            <Text
-              variant="meta"
-              tone={category === value ? 'onPrimary' : 'ink'}
-            >
-              {strings.categories[value]}
-            </Text>
-          </Pressable>
+            {strings.categories[value]}
+          </Chip>
         ))}
       </View>
       <View style={styles.heading}>
@@ -140,48 +124,65 @@ export default function ExploreScreen() {
           </Button>
         </View>
       ) : (
-        places.map((place) => (
-          <Pressable
-            key={place.id}
-            accessibilityRole="button"
-            accessibilityLabel={strings.openPlace(place.name)}
-            onPress={() =>
-              router.push({
-                pathname: '/places/[placeId]',
-                params: { placeId: place.id },
-              })
-            }
-            style={({ pressed }) => [
-              styles.place,
-              {
-                backgroundColor: colors.surface,
-                borderColor: pressed ? colors.primary : colors.divider,
-              },
-            ]}
-          >
-            <PlaceArt category={place.category} />
-            <View style={styles.cardBody}>
-              <View style={styles.cardHeading}>
-                <View style={styles.cardTitle}>
-                  <Text variant="meta" tone="primary">
-                    {strings.categories[place.category]}
+        places.map((place) => {
+          const trip = describeRouteCard(
+            demoRoutes.filter((route) => route.placeId === place.id),
+          );
+          return (
+            <Pressable
+              key={place.id}
+              accessibilityRole="button"
+              accessibilityLabel={[
+                strings.openPlace(place.name),
+                ...(trip
+                  ? [
+                      [trip.origin, ...trip.basis].join(', '),
+                      trip.stats.join(', '),
+                    ]
+                  : [routeCopy.noRouteShort]),
+              ]
+                .map((sentence) => `${sentence}.`)
+                .join(' ')}
+              onPress={() =>
+                router.push({
+                  pathname: '/places/[placeId]',
+                  params: { placeId: place.id },
+                })
+              }
+              style={({ pressed }) => [
+                styles.place,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: pressed ? colors.primary : colors.divider,
+                },
+              ]}
+            >
+              <PlaceArt category={place.category} compact />
+              <View style={styles.cardBody}>
+                <Text variant="meta" tone="primary">
+                  {strings.categories[place.category]}
+                </Text>
+                <Text variant="card">{place.name}</Text>
+                <Text variant="meta" tone="muted">
+                  {place.area}
+                </Text>
+                {trip ? (
+                  <>
+                    <Text variant="meta">{trip.origin}</Text>
+                    <Text variant="meta" tone="muted">
+                      {trip.basis.join(' · ')}
+                    </Text>
+                    <Text variant="label">{trip.stats.join(' · ')}</Text>
+                  </>
+                ) : (
+                  <Text variant="meta" tone="muted">
+                    {routeCopy.noRouteShort}
                   </Text>
-                  <Text variant="card">{place.name}</Text>
-                </View>
-                <Ionicons
-                  name="arrow-forward"
-                  size={24}
-                  color={colors.primary}
-                  accessible={false}
-                  aria-hidden
-                />
+                )}
               </View>
-              <Text variant="meta" tone="muted">
-                {place.area}
-              </Text>
-            </View>
-          </Pressable>
-        ))
+            </Pressable>
+          );
+        })
       )}
     </Screen>
   );
@@ -195,6 +196,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
+  brandBlock: { gap: 4 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   heading: { gap: 8 },
   search: {
@@ -214,24 +216,14 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     fontSize: 16,
   },
-  clear: {
-    minWidth: 48,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    minHeight: 48,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    justifyContent: 'center',
-    borderRadius: 24,
+  place: {
+    flexDirection: 'row',
+    gap: 16,
+    padding: 16,
     borderWidth: 1,
+    borderRadius: 12,
   },
-  place: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
-  cardBody: { padding: 16, gap: 8 },
-  cardHeading: { flexDirection: 'row', gap: 16, alignItems: 'center' },
-  cardTitle: { flex: 1, gap: 4 },
+  cardBody: { flex: 1, minWidth: 0, gap: 4 },
   empty: { gap: 16, paddingVertical: 24 },
 });

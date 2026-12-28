@@ -11,9 +11,9 @@ import {
   savedStamp,
 } from '@/features/routes/presentation/route-copy';
 import { Button, Screen, Text } from '@/shared/ui/primitives';
+import { useLocalRead } from '@/shared/ui/use-local-read';
 
 import { readSavedRoute } from '../data/snapshot-store';
-import { useLocalRead } from './use-local-read';
 
 export default function SavedRouteScreen() {
   const { routeId } = useLocalSearchParams<{ routeId: string }>();

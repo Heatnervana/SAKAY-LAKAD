@@ -10,9 +10,9 @@ import {
 import { strings } from '@/shared/strings';
 import { Button, Screen, Text } from '@/shared/ui/primitives';
 import { useTheme } from '@/shared/ui/theme';
+import { useLocalRead } from '@/shared/ui/use-local-read';
 
 import { listSavedRoutes, removeSavedRoute } from '../data/snapshot-store';
-import { useLocalRead } from './use-local-read';
 
 export default function SavedScreen() {
   const router = useRouter();

@@ -12,7 +12,10 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-font',
     'expo-asset',
-    ['expo-sqlite', { enableFTS: false }],
+    // SQLCipher encrypts the private drafts file; see src/platform/local-database.ts.
+    ['expo-sqlite', { enableFTS: false, useSQLCipher: true }],
+    'expo-secure-store',
+    'expo-status-bar',
     [
       'expo-splash-screen',
       { backgroundColor: '#F2F6F3', dark: { backgroundColor: '#0D1C1E' } },

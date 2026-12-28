@@ -1,6 +1,6 @@
 # 04 — Run on the Windows Android emulator
 
-These are pending steps. On November 17, 2026, Windows reported that firmware virtualization was disabled. The standard Android SDK folder was still absent on November 24. There has been no native launch yet.
+These are pending steps. On November 17, 2026, Windows reported that firmware virtualization was disabled. The standard Android SDK folder was still absent on November 24. There had been no native launch yet. Update, December 22, 2026: the release build ran these steps on the emulator; see [note 29](29-android-native-run.md).
 
 1. Save your work. Restart into your PC's BIOS or UEFI and enable **Intel Virtualization Technology (VT-x)**. The menu and startup key depend on the PC or motherboard. Back in Windows, open Task Manager → Performance → CPU and confirm **Virtualization: Enabled**.
 2. Open **Turn Windows features on or off**, enable **Windows Hypervisor Platform**, and restart if prompted. This needs an administrator account. [Android emulator acceleration on Windows](https://developer.android.com/studio/run/emulator-acceleration).

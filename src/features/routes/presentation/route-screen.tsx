@@ -1,11 +1,15 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
-import { saveRoute } from '@/features/saved/data/snapshot-store';
+import {
+  readSavedRoute,
+  saveRoute,
+} from '@/features/saved/data/snapshot-store';
 import { strings } from '@/shared/strings';
 import { Button, Screen, Text } from '@/shared/ui/primitives';
 import { useTheme } from '@/shared/ui/theme';
+import { useLocalRead } from '@/shared/ui/use-local-read';
 import type { RouteSnapshot } from '@contracts/route-snapshot';
 
 import { demoRoutes } from '../data/demo-routes';
@@ -37,6 +41,21 @@ function RoutePreview({ route }: { route: RouteSnapshot }) {
   const [saveState, setSaveState] = useState<
     'idle' | 'saving' | 'saved' | 'full' | 'error'
   >('idle');
+  // A copy saved earlier, read again each time the page comes into view, so
+  // a reload shows it and a removal in Saved offers saving again. An
+  // unreadable or damaged copy counts as none: saving replaces it.
+  const read = useCallback(
+    () => readSavedRoute(route.id).then((copy) => copy?.state === 'ready'),
+    [route.id],
+  );
+  const { state: stored } = useLocalRead(read);
+  const checking = stored.status === 'loading';
+  // What this visit did is forgotten on leaving; the read decides on return.
+  useFocusEffect(useCallback(() => () => setSaveState('idle'), []));
+  const status =
+    saveState === 'idle' && stored.status === 'ready' && stored.value
+      ? 'saved'
+      : saveState;
   const variants = demoRoutes.filter(
     (item) => item.placeId === route.placeId && item.origin === route.origin,
   );
@@ -56,8 +75,8 @@ function RoutePreview({ route }: { route: RouteSnapshot }) {
     saved: Platform.OS === 'web' ? copy.webSaved : copy.saved,
     full: copy.full,
     error: copy.saveError,
-  }[saveState];
-  const failed = saveState === 'error' || saveState === 'full';
+  }[status];
+  const failed = status === 'error' || status === 'full';
 
   return (
     <Screen
@@ -74,17 +93,17 @@ function RoutePreview({ route }: { route: RouteSnapshot }) {
               {feedback}
             </Text>
           )}
-          {saveState === 'saved' || saveState === 'full' ? (
+          {status === 'saved' || status === 'full' ? (
             <Button onPress={() => router.navigate('/saved')}>
               {copy.openSaved}
             </Button>
           ) : (
             <Button
-              disabled={saveState === 'saving'}
-              accessibilityState={{ busy: saveState === 'saving' }}
+              disabled={checking || status === 'saving'}
+              aria-busy={status === 'saving'}
               onPress={save}
             >
-              {saveState === 'saving' ? copy.saving : copy.save}
+              {status === 'saving' ? copy.saving : copy.save}
             </Button>
           )}
         </>
@@ -100,6 +119,7 @@ function RoutePreview({ route }: { route: RouteSnapshot }) {
                 key={item.id}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
+                aria-pressed={selected}
                 disabled={saveState === 'saving'}
                 onPress={() => {
                   if (!selected)
