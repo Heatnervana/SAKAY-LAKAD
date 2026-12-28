@@ -1,6 +1,6 @@
 # 41 — GitHub Actions checks
 
-Added on December 28, 2026, after the user chose “Add the CI workflow”. Nothing was committed or pushed (D42), so the workflow has not run on GitHub yet. See D67.
+Added on December 28, 2026, after the user chose “Add the CI workflow”. The user later asked for a commit, a push and pull request 1, which ran it on GitHub. See D67.
 
 ## 1. What was added
 
@@ -27,7 +27,7 @@ The Expo job can fail with no change here when Expo publishes patches the lockfi
 
 ## 3. Checks on this PC
 
-Run in the workflow's order from Git Bash with `CI=true` and `TZ=UTC`, as on a hosted runner. Windows, so this is not a Linux run.
+Run in order from Git Bash with `CI=true` and `TZ=UTC`, on Windows rather than Linux.
 
 | Step                                        | Result                                                                                            |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -43,4 +43,14 @@ Run in the workflow's order from Git Bash with `CI=true` and `TZ=UTC`, as on a h
 
 ## 4. Using it
 
-Commit and push `.github/workflows/checks.yml`; the run appears under the repository’s **Actions** tab. GitHub-hosted Linux runners are free for public repositories. A private repository draws on the account’s monthly free minutes; check the account’s billing settings before relying on more (D35). Record the first GitHub run’s result here, failing or passing.
+Commit and push `.github/workflows/checks.yml`; the run appears under the repository’s **Actions** tab. GitHub-hosted Linux runners are free for public repositories. A private repository draws on the account’s monthly free minutes; check the account’s billing settings before relying on more (D35).
+
+## 5. First GitHub run
+
+Run 52248635243 on pull request 1, December 28, 2026; all three jobs passed on the first attempt.
+
+| Job                          | Time       | Result                                                                              |
+| ---------------------------- | ---------- | ----------------------------------------------------------------------------------- |
+| Types, lint, format and Jest | 6 min 6 s  | Passed                                                                              |
+| Expo package alignment       | 54 s       | Passed                                                                              |
+| Local database and API       | 1 min 36 s | 8 files, 966 database tests; lint and advisors found no issues; 20 of 20 API checks |
