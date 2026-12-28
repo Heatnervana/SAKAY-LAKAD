@@ -17,6 +17,10 @@ Open the localhost address printed by Expo, usually `http://localhost:8081`. The
 
 The Android release build runs on the emulator and passes the airplane-mode test (notes [27](docs/setup/27-android-toolchain.md) and [29](docs/setup/29-android-native-run.md)); the debug development client runs with Metro ([note 30](docs/setup/30-metro-dev-client.md)). Start with the [emulator setup steps](docs/setup/04-android-emulator.md), which include the bundled build and airplane-mode test. After adding Expo SQLite, rebuild any existing development client before testing the native module.
 
+## On a Mac
+
+See [continuing on a MacBook](docs/setup/42-macbook-setup.md) for the tools, the iPhone simulator and moving work between machines.
+
 ## Local backend (optional)
 
 The `supabase/` folder holds the database, access rules, public reads, member accounts with place claims, online listing drafts, and a fictional seed of the same seven places. The app does not use it yet. To run it you need Docker; this has been verified on Linux only, not on this PC.

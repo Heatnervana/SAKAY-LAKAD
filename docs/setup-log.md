@@ -8,8 +8,6 @@ Implementation started on 2026-11-17 under D37. The local app supports search, s
 
 Under D42 the agent changes local files only. The user commits manually. Under D45 and D46 the Supabase backend is being built in the agent’s cloud workspace first. Its database, access rules, public reads, member accounts, place claims, online drafts and Demo seed are in `supabase/` and pass their tests there. They have not run on this PC. The app keeps its on-device data until the user chooses where the backend runs.
 
-Run setup commands from the project root.
-
 ## Completed setup stages
 
 1. [Environment inspection and Expo baseline](setup/01-environment.md).
@@ -41,6 +39,7 @@ Run setup commands from the project root.
 27. [Swarm run](setup/28-swarm-run.md), [results](setup/31-swarm-results.md), [choices](setup/33-swarm-choices.md), [reviews](setup/35-swarm-reviews.md).
 28. Android: [native run, offline](setup/29-android-native-run.md), [Metro](setup/30-metro-dev-client.md), [Expo update](setup/32-expo-patch-update.md), [security probes](setup/34-native-security-probes.md), [encrypted drafts](setup/36-encrypted-drafts.md), [probes](setup/37-native-probe-screen.md), [release](setup/38-release-without-probes.md), [lifecycle](setup/39-online-focus-state.md), [patches](setup/40-expo-patch-update-2.md).
 29. [CI workflow](setup/41-ci-workflow.md).
+30. [MacBook setup, planned](setup/42-macbook-setup.md).
 
 [Emulator steps](setup/04-android-emulator.md) repeat the native checks.
 
